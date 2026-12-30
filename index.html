@@ -1,0 +1,2936 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>日々ログ — 出来事と関心の記録</title>
+  <meta name="description" content="その日にあった出来事や金額、学び・趣味・興味関心を優しく記録し、傾向をふり返るシンプルな日記カレンダー" />
+  <meta name="theme-color" content="#F3F7F3" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="日々ログ" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23E3EFE5'/%3E%3Cpath d='M18 42c0-15 11-24 27-24 0 16-9 27-24 27h-3v-3z' fill='%233A7657'/%3E%3Cpath d='M18 45c7-7 14-12 22-17' stroke='%23F3F7F3' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <style>
+    /* Gentle nature-inspired Apple-style palette (scoped on body) */
+    body {
+      --bg: #F3F7F3;
+      --bg-header: rgba(243, 247, 243, 0.84);
+      --card: #FFFFFF;
+      --card-soft: #F8FBF8;
+      --secondary: #EBF2EC;
+      --secondary-hover: #E0EAE2;
+      --border: #DEE7DF;
+      --border-strong: #CBD8CD;
+      --fg: #1F2E24;
+      --muted: #586B5E;
+      --placeholder: #849689;
+
+      --primary: #3A7657;
+      --primary-hover: #306449;
+      --primary-fg: #FFFFFF;
+      --primary-soft: rgba(58, 118, 87, 0.11);
+
+      --danger: #B94E48;
+      --danger-soft: rgba(185, 78, 72, 0.10);
+      --sunday: #BA665E;
+      --saturday: #4F7D87;
+
+      /* Harmonious botanical category tones */
+      --cat-study: #3A7657;      /* 森のグリーン */
+      --cat-hobby: #B57A4A;      /* 陽だまりの木肌アンバー */
+      --cat-interest: #3F8381;   /* 清流セージティール */
+      --cat-daily: #6D7E72;      /* 穏やかな苔グレー */
+
+      --shadow-card: 0 1px 2px rgba(24, 48, 32, 0.03), 0 8px 24px -16px rgba(24, 48, 32, 0.14);
+      --shadow-thumb: 0 1px 4px rgba(24, 48, 32, 0.08);
+      --shadow-modal: 0 24px 60px -20px rgba(20, 42, 28, 0.25);
+
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--fg);
+      background:
+        radial-gradient(900px 420px at 12% -6%, rgba(168, 206, 178, 0.22), transparent 65%),
+        radial-gradient(760px 380px at 90% 4%, rgba(196, 220, 202, 0.20), transparent 65%),
+        var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-header);
+      backdrop-filter: saturate(160%) blur(18px);
+      -webkit-backdrop-filter: saturate(160%) blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .header-inner { padding: 0 24px; }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      transition: background-color 0.5s ease;
+    }
+
+    .brand-mark svg {
+      width: 18px;
+      height: 18px;
+      transition: color 0.5s ease;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      display: none;
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    @media (min-width: 640px) {
+      .brand-title { font-size: 16px; }
+      .brand-sub { display: block; }
+    }
+
+    /* Segmented control */
+    .seg-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      width: 180px;
+      padding: 3px;
+      border-radius: 9999px;
+      background: var(--secondary);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .seg-track { width: 224px; }
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
+      border-radius: 9999px;
+      background: var(--card);
+      border: 1px solid rgba(31, 46, 36, 0.05);
+      box-shadow: var(--shadow-thumb);
+      transition: transform 0.28s cubic-bezier(0.25, 0.1, 0.25, 1);
+      pointer-events: none;
+    }
+
+    .seg-track[data-active="analytics"] .seg-thumb {
+      transform: translateX(100%);
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 8px;
+      border-radius: 9999px;
+      cursor: pointer;
+      color: var(--muted);
+      transition: color 0.2s ease;
+    }
+
+    @media (min-width: 640px) {
+      .seg-btn { font-size: 13px; }
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons (subtle, calm transitions) */
+    .btn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.16s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      padding: 8px 14px;
+      box-shadow: 0 2px 8px -2px rgba(58, 118, 87, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary-label {
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .btn-primary { padding: 8px 16px; }
+      .btn-primary-label { display: inline; }
+    }
+
+    .btn-outline {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      padding: 6px 12px;
+    }
+
+    .btn-outline:hover {
+      background: var(--secondary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .btn-icon:hover {
+      background: var(--secondary);
+      color: var(--fg);
+    }
+
+    .btn-danger-ghost {
+      color: var(--danger);
+      padding: 8px 14px;
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--danger-soft);
+    }
+
+    .btn-link {
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .btn-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Dropdown menu */
+    .menu-wrap {
+      position: relative;
+    }
+
+    .menu-panel {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 212px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-modal);
+      padding: 6px;
+      z-index: 40;
+      animation: softPop 0.18s ease both;
+    }
+
+    .menu-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      color: var(--fg);
+      transition: background-color 0.16s ease;
+    }
+
+    .menu-item:hover { background: var(--secondary); }
+    .menu-item.danger { color: var(--danger); }
+    .menu-sep { height: 1px; background: var(--border); margin: 4px 6px; }
+
+    /* Layout container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 72px;
+    }
+
+    @media (min-width: 640px) {
+      .container { padding: 28px 24px 80px; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow-card);
+      padding: 18px;
+      min-width: 0;
+    }
+
+    @media (min-width: 640px) {
+      .card { padding: 24px; }
+    }
+
+    /* Calendar view grid */
+    .calendar-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .calendar-layout {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        gap: 24px;
+      }
+      .day-panel-sticky {
+        position: sticky;
+        top: 88px;
+      }
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    @media (min-width: 640px) {
+      .panel-title { font-size: 22px; }
+    }
+
+    .panel-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .weekdays .sun { color: var(--sunday); }
+    .weekdays .sat { color: var(--saturday); }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    @media (min-width: 640px) {
+      .weekdays, .calendar-grid { gap: 8px; }
+    }
+
+    .day-cell {
+      border: 1px solid transparent;
+      border-radius: 16px;
+      padding: 6px;
+      min-height: 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      background: var(--card-soft);
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.16s ease;
+    }
+
+    @media (min-width: 640px) {
+      .day-cell { padding: 8px; min-height: 76px; }
+    }
+
+    .day-cell:hover {
+      border-color: var(--border-strong);
+    }
+
+    .day-cell:active {
+      transform: scale(0.97);
+    }
+
+    .day-cell.out-month {
+      background: transparent;
+      opacity: 0.36;
+    }
+
+    .day-cell.selected {
+      background: var(--card);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(58, 118, 87, 0.18);
+    }
+
+    .day-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+    }
+
+    .day-num {
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+    }
+
+    @media (min-width: 640px) {
+      .day-num { font-size: 13px; }
+    }
+
+    .day-num.today {
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-weight: 600;
+    }
+
+    .day-count {
+      display: none;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media (min-width: 640px) {
+      .day-count { display: inline; }
+    }
+
+    .day-bottom {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .dot-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .dot { width: 7px; height: 7px; }
+    }
+
+    .day-yen {
+      display: none;
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    @media (min-width: 640px) {
+      .day-yen { display: block; }
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .streak-pill {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .mini-stat {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 12px;
+    }
+
+    .mini-stat-label {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .mini-stat-val {
+      margin: 2px 0 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    @media (min-width: 640px) {
+      .mini-stat-val { font-size: 18px; }
+    }
+
+    /* Day panel */
+    .day-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .day-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .day-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .today-badge {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .quick-form {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quick-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card-soft);
+      padding: 10px 13px;
+      font-size: 14px;
+      color: var(--fg);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .input::placeholder, .textarea::placeholder {
+      color: var(--placeholder);
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none;
+      background: var(--card);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(58, 118, 87, 0.14);
+    }
+
+    .quick-amt {
+      width: 104px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .quick-amt { width: 112px; }
+    }
+
+    .quick-cat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chip-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      min-width: 0;
+    }
+
+    .cat-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .cat-chip:hover {
+      background: var(--secondary);
+    }
+
+    .entries-list {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .entry-card {
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      border-radius: 16px;
+      padding: 12px 14px;
+      animation: calmReveal 0.26s ease both;
+      transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .entry-card:hover {
+      background: var(--card);
+      border-color: var(--border-strong);
+    }
+
+    .entry-card.removing {
+      opacity: 0;
+      transform: translateY(-4px);
+      pointer-events: none;
+    }
+
+    /* Understated calm glow when a new entry is saved */
+    .entry-card.just-saved {
+      animation: calmSaveTint 1.05s ease both;
+    }
+
+    .entry-layout {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .entry-main { min-width: 0; flex: 1; }
+
+    .entry-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+
+    .cat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 9999px;
+    }
+
+    .tag-inline {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .entry-name {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .entry-memo {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .entry-side {
+      flex-shrink: 0;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .entry-amount {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .entry-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    @media (min-width: 640px) {
+      .entry-actions {
+        opacity: 0;
+        transition: opacity 0.18s ease;
+      }
+      .entry-card:hover .entry-actions,
+      .entry-card:focus-within .entry-actions {
+        opacity: 1;
+      }
+    }
+
+    .action-mini {
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      cursor: pointer;
+      color: var(--muted);
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .action-mini:hover { background: var(--secondary); color: var(--fg); }
+    .action-mini.del { color: var(--danger); }
+    .action-mini.del:hover { background: var(--danger-soft); }
+
+    .empty-box {
+      border: 1px dashed var(--border-strong);
+      border-radius: 16px;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--card-soft);
+    }
+
+    .empty-box p { margin: 0; }
+    .empty-box .sub { font-size: 12px; margin-top: 4px; opacity: 0.85; }
+
+    .panel-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Analytics view */
+    .analytics-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .analytics-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .period-group {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9999px;
+      background: var(--secondary);
+      border: 1px solid var(--border);
+    }
+
+    .period-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .period-btn.active {
+      background: var(--card);
+      color: var(--fg);
+      box-shadow: var(--shadow-thumb);
+    }
+
+    .insight-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #FFFFFF 0%, #F4F9F5 100%);
+    }
+
+    .insight-tint {
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 220px;
+      height: 220px;
+      border-radius: 9999px;
+      opacity: 0.14;
+      pointer-events: none;
+      transition: background 0.6s ease;
+    }
+
+    .insight-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .insight-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .insight-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--primary);
+    }
+
+    .insight-text {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.65;
+    }
+
+    @media (min-width: 640px) {
+      .insight-text { font-size: 15px; }
+    }
+
+    .insight-top-wrap {
+      flex-shrink: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .insight-top-wrap {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+      }
+    }
+
+    .insight-top-label { font-size: 12px; color: var(--muted); }
+    .insight-top-val { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    }
+
+    .kpi-label { margin: 0; font-size: 12px; color: var(--muted); }
+    .kpi-val { margin: 6px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
+    @media (min-width: 640px) { .kpi-val { font-size: 26px; } }
+    .kpi-sub { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 1024px) {
+      .charts-row {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 24px;
+      }
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .donut-wrap {
+      position: relative;
+      width: 184px;
+      height: 184px;
+      margin: 0 auto;
+    }
+
+    .donut-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .donut-segment {
+      transition: stroke-width 0.22s ease, opacity 0.22s ease;
+      cursor: pointer;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .donut-center-label { font-size: 12px; color: var(--muted); }
+    .donut-center-val { font-size: 17px; font-weight: 600; margin-top: 2px; }
+
+    .cat-bars {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .cat-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .cat-bar-name { width: 64px; font-weight: 500; flex-shrink: 0; }
+    .cat-bar-val { width: 76px; text-align: right; color: var(--muted); flex-shrink: 0; }
+
+    .track {
+      flex: 1;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--secondary);
+      overflow: hidden;
+    }
+
+    .track-lg { height: 10px; }
+
+    .fill-x {
+      height: 100%;
+      border-radius: 9999px;
+      transform-origin: left center;
+      animation: growX 0.55s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+    }
+
+    .chart-tip {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: var(--secondary);
+      color: var(--muted);
+    }
+
+    .activity-scroll {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .activity-bars {
+      height: 204px;
+      min-width: 300px;
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      padding: 18px 2px 2px;
+    }
+
+    .bar-col {
+      flex: 1;
+      min-width: 6px;
+      height: 100%;
+      border: none;
+      background: transparent;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .bar-pill {
+      width: 100%;
+      border-radius: 5px 5px 2px 2px;
+      transform-origin: center bottom;
+      animation: growY 0.48s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+      transition: opacity 0.18s ease;
+    }
+
+    .bar-col:hover .bar-pill { opacity: 0.78; }
+
+    .bar-day {
+      font-size: 12px;
+      line-height: 1;
+      color: var(--muted);
+      opacity: 0.72;
+    }
+
+    .bar-day.hide-label { visibility: hidden; }
+
+    .timeline-axis {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .balance-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .balance-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .balance-left { display: flex; align-items: center; gap: 7px; }
+    .balance-hint { color: var(--muted); }
+
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-pill {
+      border: 1px solid transparent;
+      border-radius: 9999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--fg);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-input {
+      width: 100%;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .filter-input { width: 220px; }
+    }
+
+    .filter-select {
+      width: auto;
+      padding: 7px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .record-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .record-row:hover {
+      background: var(--card);
+      border-color: var(--border-strong);
+    }
+
+    .record-list { display: flex; flex-direction: column; gap: 8px; }
+
+    /* Modal Sheet */
+    .modal-root {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 640px) {
+      .modal-root { align-items: center; padding: 16px; }
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(24, 42, 30, 0.28);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      animation: fadeOnly 0.2s ease both;
+    }
+
+    .modal-sheet {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 500px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px 26px 0 0;
+      box-shadow: var(--shadow-modal);
+      padding: 18px 20px 24px;
+      animation: sheetCalmIn 0.24s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+    }
+
+    @media (min-width: 640px) {
+      .modal-sheet { border-radius: 26px; padding: 24px; }
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 9999px;
+      background: var(--border-strong);
+      margin: 0 auto 12px;
+    }
+
+    @media (min-width: 640px) { .sheet-handle { display: none; } }
+
+    .form-stack { display: flex; flex-direction: column; gap: 15px; }
+    .form-label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+    .req { color: var(--danger); margin-left: 2px; }
+
+    .modal-cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-cat-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .modal-cat-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .two-col { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--border);
+      background: transparent;
+      border-radius: 9999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--fg);
+      transition: background-color 0.16s ease;
+    }
+
+    .preset-chip:hover { background: var(--secondary); }
+    .preset-chip.muted { color: var(--muted); border-color: transparent; }
+
+    .textarea { resize: none; }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .modal-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    /* Toast */
+    .toast-root {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast-box {
+      pointer-events: auto;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-modal);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      animation: toastCalmIn 0.24s ease both;
+    }
+
+    .toast-undo {
+      border: none;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      cursor: pointer;
+    }
+
+    .toast-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--primary);
+      opacity: 0.65;
+      transform-origin: left center;
+      animation: shrinkX 4.5s linear forwards;
+    }
+
+    /* Subtle calm feedback animations */
+    @keyframes fadeOnly {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes viewCalmIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter { animation: viewCalmIn 0.26s ease both; }
+
+    @keyframes slideCalmNext {
+      from { opacity: 0; transform: translateX(10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideCalmPrev {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .month-next { animation: slideCalmNext 0.24s ease both; }
+    .month-prev { animation: slideCalmPrev 0.24s ease both; }
+
+    @keyframes calmReveal {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes calmSaveTint {
+      0% { background-color: var(--save-tint); border-color: var(--save-border); }
+      100% { background-color: var(--card-soft); border-color: var(--border); }
+    }
+
+    @keyframes sheetCalmIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes toastCalmIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes softPop {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes growX {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    @keyframes growY {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+
+    @keyframes shrinkX {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+
+    /* Gentle save ripple anchored quietly on the button */
+    .save-ripple-ring {
+      position: fixed;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 55;
+      transform: translate(-50%, -50%) scale(0.6);
+      animation: quietRipple 0.65s ease-out forwards;
+    }
+
+    @keyframes quietRipple {
+      0% { opacity: 0.45; transform: translate(-50%, -50%) scale(0.7); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(2.1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .save-ripple-ring { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div id="brand-mark" class="brand-mark" aria-hidden="true">
+          <svg id="brand-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color: var(--cat-study);">
+            <path d="M5 19c0-8.5 6-14 14-14 0 8-5.5 14-14 14z"/>
+            <path d="M5 19c4-4 7.5-7 11-9"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <h1 class="brand-title">日々ログ</h1>
+          <p class="brand-sub">穏やかに、日々の出来事と関心を残す</p>
+        </div>
+      </div>
+
+      <nav aria-label="表示切替" class="seg-track" id="view-switch" data-active="calendar">
+        <div class="seg-thumb" aria-hidden="true"></div>
+        <button id="tab-calendar" type="button" class="seg-btn" aria-pressed="true">カレンダー</button>
+        <button id="tab-analytics" type="button" class="seg-btn" aria-pressed="false">傾向分析</button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="btn-open-add" type="button" class="btn btn-primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="btn-primary-label">記録</span>
+        </button>
+
+        <div class="menu-wrap">
+          <button id="btn-menu" type="button" aria-label="その他の操作" aria-expanded="false" class="btn btn-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+          </button>
+          <div id="more-menu" class="menu-panel hidden">
+            <button id="menu-export" type="button" class="menu-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted)"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+              JSONで書き出す
+            </button>
+            <button id="menu-sample" type="button" class="menu-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted)"><path d="M4 4v5h5M20 20v-5h-5"/><path d="M20 9A8 8 0 006.3 5.3L4 9m16 6l-2.3 3.7A8 8 0 014 15"/></svg>
+              サンプルデータを戻す
+            </button>
+            <div class="menu-sep"></div>
+            <button id="menu-clear" type="button" class="menu-item danger">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+              すべて削除する
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VIEW 1: CALENDAR ==================== -->
+    <section id="view-calendar" class="view-enter">
+      <div class="calendar-layout">
+        <!-- Calendar Card -->
+        <div class="card">
+          <div class="panel-head">
+            <div>
+              <h2 id="calendar-title" class="panel-title tabular-nums">2026年 12月</h2>
+              <p class="panel-sub">日付をタップして記録を確認・追加</p>
+            </div>
+            <div class="month-nav">
+              <button id="btn-prev-month" type="button" aria-label="前の月" class="btn btn-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <button id="btn-today" type="button" class="btn btn-outline">今日</button>
+              <button id="btn-next-month" type="button" aria-label="次の月" class="btn btn-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="weekdays">
+            <span class="sun">日</span>
+            <span>月</span>
+            <span>火</span>
+            <span>水</span>
+            <span>木</span>
+            <span>金</span>
+            <span class="sat">土</span>
+          </div>
+
+          <div id="calendar-grid" class="calendar-grid"></div>
+
+          <div class="legend-bar">
+            <div id="calendar-legend" class="legend-items"></div>
+            <span id="month-streak-pill" class="streak-pill tabular-nums"></span>
+          </div>
+
+          <div class="mini-stats">
+            <div class="mini-stat">
+              <p class="mini-stat-label">今月の金額</p>
+              <p id="stat-month-amount" class="mini-stat-val tabular-nums">¥0</p>
+            </div>
+            <div class="mini-stat">
+              <p class="mini-stat-label">今月の記録</p>
+              <p id="stat-month-count" class="mini-stat-val tabular-nums">0件</p>
+            </div>
+            <div class="mini-stat">
+              <p class="mini-stat-label">記録した日</p>
+              <p id="stat-month-days" class="mini-stat-val tabular-nums">0日</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected Day Card -->
+        <div class="card day-panel-sticky">
+          <div class="day-head">
+            <div>
+              <div class="day-title-row">
+                <h2 id="selected-date-title" class="day-title tabular-nums">12月30日（水）</h2>
+                <span id="selected-today-badge" class="today-badge hidden">今日</span>
+              </div>
+              <p id="selected-date-summary" class="panel-sub tabular-nums">0件の記録・合計 ¥0</p>
+            </div>
+            <button id="btn-add-for-day" type="button" class="btn btn-outline">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              書く
+            </button>
+          </div>
+
+          <form id="quick-form" class="quick-form">
+            <div class="quick-row">
+              <input id="quick-name" type="text" class="input" placeholder="今日あったこと・買ったもの…" maxlength="80" />
+              <input id="quick-amount" type="number" inputmode="numeric" min="0" step="1" class="input quick-amt tabular-nums" placeholder="¥金額" />
+            </div>
+            <div class="quick-cat-row">
+              <div id="quick-categories" class="chip-scroll"></div>
+              <button id="quick-submit-btn" type="submit" class="btn btn-primary" style="padding: 6px 14px; font-size: 12px;">保存</button>
+            </div>
+          </form>
+
+          <div id="day-entries" class="entries-list"></div>
+
+          <div class="panel-footer">
+            <span>端末内に自動保存（ログイン不要）</span>
+            <button id="btn-jump-analytics" type="button" class="btn-link">傾向を見る →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ANALYTICS ==================== -->
+    <section id="view-analytics" class="analytics-stack hidden">
+      <div class="analytics-head">
+        <div>
+          <h2 class="panel-title">傾向分析</h2>
+          <p class="panel-sub">勉強・趣味・興味関心のバランスと金額の流れ</p>
+        </div>
+        <div class="period-group">
+          <button data-period="month" type="button" class="period-btn">今月</button>
+          <button data-period="30d" type="button" class="period-btn">過去30日</button>
+          <button data-period="all" type="button" class="period-btn">全期間</button>
+        </div>
+      </div>
+
+      <div class="card insight-card">
+        <div id="insight-glow" class="insight-tint"></div>
+        <div class="insight-inner">
+          <div style="min-width:0;">
+            <div class="insight-pill">
+              <span id="insight-dot" class="dot" style="width:8px;height:8px;"></span>
+              <span id="insight-persona">バランス型</span>
+            </div>
+            <p id="insight-text" class="insight-text"></p>
+          </div>
+          <div class="insight-top-wrap">
+            <span class="insight-top-label">トップ関心</span>
+            <span id="insight-top-tag" class="insight-top-val">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card">
+          <p class="kpi-label">合計金額</p>
+          <p id="kpi-amount" class="kpi-val tabular-nums">¥0</p>
+          <p id="kpi-amount-sub" class="kpi-sub tabular-nums">1件平均 ¥0</p>
+        </div>
+        <div class="card">
+          <p class="kpi-label">記録件数</p>
+          <p id="kpi-count" class="kpi-val tabular-nums">0件</p>
+          <p id="kpi-count-sub" class="kpi-sub tabular-nums">勉強・趣味・興味</p>
+        </div>
+        <div class="card">
+          <p class="kpi-label">活動日数</p>
+          <p id="kpi-days" class="kpi-val tabular-nums">0日</p>
+          <p id="kpi-days-sub" class="kpi-sub tabular-nums">最長連続 0日</p>
+        </div>
+        <div class="card">
+          <p class="kpi-label">最多カテゴリ</p>
+          <p id="kpi-top-cat" class="kpi-val">—</p>
+          <p id="kpi-top-cat-sub" class="kpi-sub tabular-nums">0%</p>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">カテゴリ内訳</h3>
+            <div class="period-group">
+              <button id="metric-count" type="button" class="period-btn metric-btn">件数</button>
+              <button id="metric-amount" type="button" class="period-btn metric-btn">金額</button>
+            </div>
+          </div>
+
+          <div class="donut-wrap">
+            <svg id="donut-svg" viewBox="0 0 180 180" class="donut-svg"></svg>
+            <div class="donut-center">
+              <span id="donut-center-label" class="donut-center-label">合計</span>
+              <span id="donut-center-val" class="donut-center-val tabular-nums">0件</span>
+            </div>
+          </div>
+
+          <div id="category-bars" class="cat-bars"></div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">日別の推移</h3>
+              <p class="panel-sub">棒をタップすると内訳を表示</p>
+            </div>
+            <span id="timeline-tooltip" class="chart-tip tabular-nums">最新の日を表示中</span>
+          </div>
+
+          <div class="activity-scroll" style="flex:1;">
+            <div id="activity-chart" class="activity-bars"></div>
+          </div>
+          <div class="timeline-axis tabular-nums">
+            <span id="timeline-start">—</span>
+            <span id="timeline-end">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="card">
+          <h3 class="card-title">勉強・趣味・興味のバランス</h3>
+          <p class="panel-sub" style="margin-bottom:18px;">書き込み数から見た今の配分</p>
+          <div id="balance-meters" class="balance-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head" style="margin-bottom:4px;">
+            <h3 class="card-title">興味・関心キーワード</h3>
+            <button id="btn-clear-tag-filter" type="button" class="btn-link hidden">絞り込み解除</button>
+          </div>
+          <p class="panel-sub" style="margin-bottom:16px;">タグを選ぶと該当する記録を下に表示します</p>
+          <div id="tag-cloud" class="tag-cloud"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head" style="flex-wrap:wrap;">
+          <h3 class="card-title">記録一覧</h3>
+          <div class="filter-row" style="width:auto;">
+            <input id="search-input" type="search" class="input filter-input" placeholder="名前・タグ・メモを検索…" />
+            <select id="filter-category" aria-label="カテゴリ絞り込み" class="select filter-select">
+              <option value="all">全カテゴリ</option>
+              <option value="study">勉強</option>
+              <option value="hobby">趣味</option>
+              <option value="interest">興味・関心</option>
+              <option value="daily">日常</option>
+            </select>
+          </div>
+        </div>
+        <div id="analytics-list" class="record-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL ==================== -->
+  <div id="entry-modal" class="modal-root hidden">
+    <div id="modal-backdrop" class="modal-backdrop"></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-title" class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="card-head">
+        <h2 id="modal-title" style="margin:0;font-size:18px;font-weight:600;letter-spacing:-0.015em;">新しい記録</h2>
+        <button id="btn-close-modal" type="button" aria-label="閉じる" class="btn btn-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="entry-form" class="form-stack">
+        <input type="hidden" id="entry-id" />
+
+        <div>
+          <span class="form-label">カテゴリ</span>
+          <div id="modal-categories" class="modal-cat-grid"></div>
+        </div>
+
+        <div>
+          <label for="entry-name" class="form-label">名前（出来事・内容）<span class="req">*</span></label>
+          <input id="entry-name" type="text" required maxlength="80" class="input" placeholder="例: 植物の本を買って読んだ" />
+        </div>
+
+        <div class="two-col">
+          <div>
+            <label for="entry-date" class="form-label">日付<span class="req">*</span></label>
+            <input id="entry-date" type="date" required class="input tabular-nums" />
+          </div>
+          <div>
+            <label for="entry-amount" class="form-label">金額（円・任意）</label>
+            <input id="entry-amount" type="number" inputmode="numeric" min="0" step="1" class="input tabular-nums" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="preset-row">
+          <span style="font-size:12px;color:var(--muted);margin-right:2px;">金額入力:</span>
+          <button type="button" data-add-yen="500" class="preset-chip preset-yen tabular-nums">+500</button>
+          <button type="button" data-add-yen="1000" class="preset-chip preset-yen tabular-nums">+1,000</button>
+          <button type="button" data-add-yen="3000" class="preset-chip preset-yen tabular-nums">+3,000</button>
+          <button type="button" data-add-yen="5000" class="preset-chip preset-yen tabular-nums">+5,000</button>
+          <button type="button" id="preset-clear-yen" class="preset-chip muted">クリア</button>
+        </div>
+
+        <div>
+          <label for="entry-tags" class="form-label">興味・関心タグ（スペースまたはカンマ区切り）</label>
+          <input id="entry-tags" type="text" class="input" placeholder="例: プログラミング 読書 英語" />
+          <div id="suggested-tags" class="preset-row" style="margin-top:8px;"></div>
+        </div>
+
+        <div>
+          <label for="entry-memo" class="form-label">メモ・感想（任意）</label>
+          <textarea id="entry-memo" rows="3" maxlength="500" class="textarea" placeholder="気づいたこと、次に試したいことなど…"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-modal-delete" type="button" class="btn btn-danger-ghost hidden">削除</button>
+          <div class="modal-footer-right">
+            <button id="btn-cancel-modal" type="button" class="btn btn-outline" style="padding:9px 16px;">キャンセル</button>
+            <button id="btn-modal-save" type="submit" class="btn btn-primary" style="padding:9px 20px;">保存する</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-root" class="toast-root"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'hibi_log_entries_v1';
+      const INIT_KEY = 'hibi_log_initialized_v1';
+
+      const CATEGORIES = {
+        study:    { key: 'study',    label: '勉強',       color: '#3A7657', soft: 'rgba(58, 118, 87, 0.12)',  hint: '学び・集中',           persona: 'インプット集中型' },
+        hobby:    { key: 'hobby',    label: '趣味',       color: '#B57A4A', soft: 'rgba(181, 122, 74, 0.13)', hint: '楽しみ・リフレッシュ', persona: '充実リフレッシュ型' },
+        interest: { key: 'interest', label: '興味・関心', color: '#3F8381', soft: 'rgba(63, 131, 129, 0.12)', hint: '発見・好奇心',         persona: '好奇心探索型' },
+        daily:    { key: 'daily',    label: '日常',       color: '#6D7E72', soft: 'rgba(109, 126, 114, 0.13)', hint: '生活・メモ',           persona: 'マイペース継続型' }
+      };
+
+      const SUGGESTED_TAGS = ['プログラミング', '読書', '英語', 'デザイン', 'カフェ', '映画', '音楽', '運動', '美術館', 'AI', '料理', '旅行'];
+      const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+
+      const today = new Date();
+      const state = {
+        view: 'calendar',
+        year: today.getFullYear(),
+        month: today.getMonth(),
+        selectedDate: toISODate(today),
+        quickCategory: 'study',
+        modalCategory: 'study',
+        period: 'month',
+        metric: 'count',
+        tagFilter: null,
+        search: '',
+        filterCategory: 'all',
+        hoveredDonut: null,
+        entries: [],
+        lastAddedId: null,
+        monthDir: null
+      };
+
+      let toastTimer = null;
+      let lastDeleted = null;
+
+      function pad(n) { return String(n).padStart(2, '0'); }
+      function toISODate(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+      function parseISODate(str) {
+        const [y, m, d] = str.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+      function formatYen(v) { return '¥' + Math.round(Number(v) || 0).toLocaleString('ja-JP'); }
+      function formatDisplayDate(str) {
+        const d = parseISODate(str);
+        return `${d.getMonth() + 1}月${d.getDate()}日（${WEEKDAYS[d.getDay()]}）`;
+      }
+      function escapeHTML(str) {
+        return String(str || '').replace(/[&<>"']/g, ch => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+      }
+      function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+      function dateOffset(days) {
+        return toISODate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + days));
+      }
+
+      function buildSampleEntries() {
+        return [
+          { id: uid(), date: dateOffset(0),  name: 'UIデザインの解説記事を読んでメモ', amount: 0,    category: 'study',    tags: ['デザイン', '読書'],         memo: '余白と文字のバランスを整理。', createdAt: Date.now() - 3600000 },
+          { id: uid(), date: dateOffset(0),  name: '緑の見えるカフェでひと休み',       amount: 650,  category: 'hobby',    tags: ['カフェ'],                   memo: '静かな時間で頭がすっきりした。', createdAt: Date.now() - 7200000 },
+          { id: uid(), date: dateOffset(-1), name: 'TypeScript実践入門を購入',         amount: 3200, category: 'study',    tags: ['プログラミング', '読書'],   memo: '基礎の章からゆっくり読み進める。', createdAt: Date.now() - 86400000 },
+          { id: uid(), date: dateOffset(-2), name: '気になっていた写真展へ',           amount: 1500, category: 'interest', tags: ['美術館', 'デザイン'],       memo: '自然光の表現がきれいだった。', createdAt: Date.now() - 2 * 86400000 },
+          { id: uid(), date: dateOffset(-3), name: 'レイトショーで映画鑑賞',           amount: 2000, category: 'hobby',    tags: ['映画', '音楽'],             memo: '帰り道もサントラを聴いていた。', createdAt: Date.now() - 3 * 86400000 },
+          { id: uid(), date: dateOffset(-4), name: '英語ポッドキャストを30分聴いた',   amount: 0,    category: 'study',    tags: ['英語'],                     memo: '少しずつ耳が慣れてきた感覚。', createdAt: Date.now() - 4 * 86400000 },
+          { id: uid(), date: dateOffset(-5), name: 'AIエージェントの最新記事を調査',   amount: 0,    category: 'interest', tags: ['AI', 'プログラミング'],     memo: '自分の記録に活かせる工夫をメモ。', createdAt: Date.now() - 5 * 86400000 },
+          { id: uid(), date: dateOffset(-6), name: '週末の食材をまとめ買い',           amount: 3840, category: 'daily',    tags: ['料理'],                     memo: '季節の野菜を多めに選んだ。', createdAt: Date.now() - 6 * 86400000 },
+          { id: uid(), date: dateOffset(-8), name: '朝の散歩と軽いジョギング',         amount: 0,    category: 'hobby',    tags: ['運動'],                     memo: '公園の木々が気持ちよかった。', createdAt: Date.now() - 8 * 86400000 },
+          { id: uid(), date: dateOffset(-9), name: 'オンライン講座（React基礎）',      amount: 2400, category: 'study',    tags: ['プログラミング'],           memo: '状態管理の仕組みを復習。', createdAt: Date.now() - 9 * 86400000 },
+          { id: uid(), date: dateOffset(-11), name: '中古レコード店でLPを探す',        amount: 1900, category: 'interest', tags: ['音楽', 'カフェ'],           memo: '穏やかなアコースティック盤を購入。', createdAt: Date.now() - 11 * 86400000 },
+          { id: uid(), date: dateOffset(-13), name: '方眼ノートとペンを新調',          amount: 1120, category: 'daily',    tags: ['デザイン'],                 memo: '書き心地が良くて手に取りやすい。', createdAt: Date.now() - 13 * 86400000 }
+        ];
+      }
+
+      function loadEntries() {
+        try {
+          const initialized = localStorage.getItem(INIT_KEY);
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!initialized) {
+            const seed = buildSampleEntries();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+            localStorage.setItem(INIT_KEY, '1');
+            return seed;
+          }
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return buildSampleEntries();
+        }
+      }
+
+      function saveEntries() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.entries));
+          localStorage.setItem(INIT_KEY, '1');
+        } catch { /* ignore */ }
+      }
+
+      function getDominantCategory(list) {
+        if (!list.length) return 'study';
+        const counts = { study: 0, hobby: 0, interest: 0, daily: 0 };
+        list.forEach(e => { counts[e.category] = (counts[e.category] || 0) + 1; });
+        return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+      }
+
+      function updateAmbientLeaf() {
+        const meta = CATEGORIES[getDominantCategory(state.entries)] || CATEGORIES.study;
+        document.getElementById('brand-mark').style.backgroundColor = meta.soft;
+        document.getElementById('brand-leaf').style.color = meta.color;
+      }
+
+      // Understated, gentle save feedback anchored to the button
+      function triggerQuietRipple(catKey, originEl) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !originEl) return;
+        const rect = originEl.getBoundingClientRect();
+        if (!rect.width) return;
+        const meta = CATEGORIES[catKey] || CATEGORIES.study;
+        const ring = document.createElement('span');
+        ring.className = 'save-ripple-ring';
+        const size = Math.max(rect.width, rect.height, 44);
+        ring.style.width = `${size}px`;
+        ring.style.height = `${size}px`;
+        ring.style.left = `${rect.left + rect.width / 2}px`;
+        ring.style.top = `${rect.top + rect.height / 2}px`;
+        ring.style.border = `1.5px solid ${meta.color}`;
+        document.body.appendChild(ring);
+        setTimeout(() => ring.remove(), 700);
+      }
+
+      function animateNumber(el, target, formatter, duration = 420) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          el.textContent = formatter(target);
+          return;
+        }
+        const startVal = Number(el.dataset.val || 0);
+        el.dataset.val = target;
+        const startTime = performance.now();
+        function frame(now) {
+          const p = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = formatter(startVal + (target - startVal) * eased);
+          if (p < 1) requestAnimationFrame(frame);
+          else el.textContent = formatter(target);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function showToast(message, options = {}) {
+        const root = document.getElementById('toast-root');
+        root.innerHTML = '';
+        if (toastTimer) clearTimeout(toastTimer);
+
+        const box = document.createElement('div');
+        box.className = 'toast-box';
+
+        const dot = document.createElement('span');
+        dot.className = 'dot';
+        dot.style.width = '8px';
+        dot.style.height = '8px';
+        dot.style.background = options.color || 'var(--primary)';
+        box.appendChild(dot);
+
+        const txt = document.createElement('span');
+        txt.textContent = message;
+        box.appendChild(txt);
+
+        if (options.onUndo) {
+          const undo = document.createElement('button');
+          undo.type = 'button';
+          undo.className = 'toast-undo';
+          undo.textContent = '元に戻す';
+          undo.addEventListener('click', () => {
+            options.onUndo();
+            root.innerHTML = '';
+          });
+          box.appendChild(undo);
+
+          const prog = document.createElement('div');
+          prog.className = 'toast-progress';
+          box.appendChild(prog);
+        }
+
+        root.appendChild(box);
+        toastTimer = setTimeout(() => { root.innerHTML = ''; }, options.onUndo ? 4500 : 2200);
+      }
+
+      function computeMaxStreak(dateSet) {
+        if (!dateSet.size) return 0;
+        const sorted = Array.from(dateSet).sort();
+        let max = 1, cur = 1;
+        for (let i = 1; i < sorted.length; i++) {
+          const diff = Math.round((parseISODate(sorted[i]) - parseISODate(sorted[i - 1])) / 86400000);
+          if (diff === 1) { cur++; if (cur > max) max = cur; }
+          else cur = 1;
+        }
+        return max;
+      }
+
+      function computeCurrentStreak(dateSet) {
+        let streak = 0;
+        const cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        if (!dateSet.has(toISODate(cursor))) cursor.setDate(cursor.getDate() - 1);
+        while (dateSet.has(toISODate(cursor))) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        }
+        return streak;
+      }
+
+      function setView(nextView) {
+        state.view = nextView;
+        document.getElementById('view-switch').dataset.active = nextView;
+        document.getElementById('tab-calendar').setAttribute('aria-pressed', String(nextView === 'calendar'));
+        document.getElementById('tab-analytics').setAttribute('aria-pressed', String(nextView === 'analytics'));
+
+        const cal = document.getElementById('view-calendar');
+        const ana = document.getElementById('view-analytics');
+        if (nextView === 'calendar') {
+          ana.classList.add('hidden');
+          cal.classList.remove('hidden', 'view-enter');
+          void cal.offsetWidth;
+          cal.classList.add('view-enter');
+          renderCalendarView();
+        } else {
+          cal.classList.add('hidden');
+          ana.classList.remove('hidden', 'view-enter');
+          void ana.offsetWidth;
+          ana.classList.add('view-enter');
+          renderAnalyticsView();
+        }
+      }
+
+      function renderQuickCategories() {
+        const el = document.getElementById('quick-categories');
+        el.innerHTML = Object.values(CATEGORIES).map(cat => {
+          const active = state.quickCategory === cat.key;
+          return `
+            <button type="button" data-qcat="${cat.key}" class="cat-chip"
+              style="${active ? `background:${cat.soft};border-color:${cat.color};color:var(--fg);` : ''}">
+              <span class="dot" style="background:${cat.color}"></span>
+              ${cat.label}
+            </button>
+          `;
+        }).join('');
+        el.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.quickCategory = btn.dataset.qcat;
+            renderQuickCategories();
+          });
+        });
+      }
+
+      function renderCalendarView() {
+        renderQuickCategories();
+        document.getElementById('calendar-title').textContent = `${state.year}年 ${state.month + 1}月`;
+
+        const byDate = {};
+        let monthAmount = 0, monthCount = 0;
+        const monthDaysSet = new Set();
+        const allDatesSet = new Set();
+
+        state.entries.forEach(e => {
+          allDatesSet.add(e.date);
+          if (!byDate[e.date]) byDate[e.date] = [];
+          byDate[e.date].push(e);
+          const d = parseISODate(e.date);
+          if (d.getFullYear() === state.year && d.getMonth() === state.month) {
+            monthAmount += Number(e.amount) || 0;
+            monthCount += 1;
+            monthDaysSet.add(e.date);
+          }
+        });
+
+        const firstDay = new Date(state.year, state.month, 1);
+        const startW = firstDay.getDay();
+        const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+        const prevLast = new Date(state.year, state.month, 0).getDate();
+        const todayISO = toISODate(today);
+
+        const cells = [];
+        for (let i = 0; i < startW; i++) {
+          const dayNum = prevLast - startW + 1 + i;
+          cells.push({ date: toISODate(new Date(state.year, state.month - 1, dayNum)), day: dayNum, inMonth: false });
+        }
+        for (let i = 1; i <= daysInMonth; i++) {
+          cells.push({ date: toISODate(new Date(state.year, state.month, i)), day: i, inMonth: true });
+        }
+        const totalCells = Math.ceil(cells.length / 7) * 7;
+        for (let i = 1; cells.length < totalCells; i++) {
+          cells.push({ date: toISODate(new Date(state.year, state.month + 1, i)), day: i, inMonth: false });
+        }
+
+        const grid = document.getElementById('calendar-grid');
+        grid.classList.remove('month-next', 'month-prev');
+        if (state.monthDir === 'next') { void grid.offsetWidth; grid.classList.add('month-next'); }
+        if (state.monthDir === 'prev') { void grid.offsetWidth; grid.classList.add('month-prev'); }
+        state.monthDir = null;
+
+        grid.innerHTML = cells.map(c => {
+          const list = byDate[c.date] || [];
+          const daySum = list.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          const isSel = c.date === state.selectedDate;
+          const isToday = c.date === todayISO;
+          const cats = [...new Set(list.map(x => x.category))].slice(0, 4);
+          const bgStyle = !c.inMonth
+            ? ''
+            : isSel
+              ? ''
+              : list.length
+                ? `background: rgba(58, 118, 87, ${Math.min(0.14, 0.045 + list.length * 0.025)});`
+                : '';
+
+          return `
+            <button type="button" data-date="${c.date}"
+              class="day-cell ${c.inMonth ? '' : 'out-month'} ${isSel ? 'selected' : ''}"
+              style="${bgStyle}">
+              <div class="day-top">
+                <span class="day-num tabular-nums ${isToday ? 'today' : ''}">${c.day}</span>
+                ${list.length ? `<span class="day-count tabular-nums">${list.length}</span>` : ''}
+              </div>
+              <div class="day-bottom">
+                <div class="dot-row">
+                  ${cats.map(k => `<span class="dot" style="background:${CATEGORIES[k]?.color || 'var(--primary)'}"></span>`).join('')}
+                </div>
+                ${daySum > 0 ? `<span class="day-yen tabular-nums">¥${daySum.toLocaleString('ja-JP')}</span>` : ''}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('button[data-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const iso = btn.dataset.date;
+            const d = parseISODate(iso);
+            state.selectedDate = iso;
+            if (d.getMonth() !== state.month || d.getFullYear() !== state.year) {
+              state.monthDir = d > new Date(state.year, state.month, 1) ? 'next' : 'prev';
+              state.year = d.getFullYear();
+              state.month = d.getMonth();
+            }
+            renderCalendarView();
+          });
+        });
+
+        document.getElementById('calendar-legend').innerHTML = Object.values(CATEGORIES).map(cat => `
+          <span class="legend-item"><span class="dot" style="background:${cat.color}"></span>${cat.label}</span>
+        `).join('');
+
+        const streak = computeCurrentStreak(allDatesSet);
+        document.getElementById('month-streak-pill').textContent = streak > 0 ? `連続 ${streak}日記録中` : '今日からスタート';
+        document.getElementById('stat-month-amount').textContent = formatYen(monthAmount);
+        document.getElementById('stat-month-count').textContent = `${monthCount}件`;
+        document.getElementById('stat-month-days').textContent = `${monthDaysSet.size}日`;
+
+        renderDayPanel(byDate[state.selectedDate] || []);
+        updateAmbientLeaf();
+      }
+
+      function renderDayPanel(list) {
+        const sorted = [...list].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const daySum = sorted.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+        document.getElementById('selected-date-title').textContent = formatDisplayDate(state.selectedDate);
+        document.getElementById('selected-today-badge').classList.toggle('hidden', state.selectedDate !== toISODate(today));
+        document.getElementById('selected-date-summary').textContent = `${sorted.length}件の記録・合計 ${formatYen(daySum)}`;
+
+        const root = document.getElementById('day-entries');
+        if (!sorted.length) {
+          root.innerHTML = `
+            <div class="empty-box">
+              <p style="font-size:14px;font-weight:500;">この日の記録はまだありません</p>
+              <p class="sub">上の入力欄や「書く」ボタンから気軽に残せます</p>
+            </div>
+          `;
+          return;
+        }
+
+        root.innerHTML = sorted.map((e, idx) => {
+          const cat = CATEGORIES[e.category] || CATEGORIES.daily;
+          const isNew = e.id === state.lastAddedId;
+          return `
+            <article data-entry-id="${e.id}" class="entry-card ${isNew ? 'just-saved' : ''}"
+              style="animation-delay:${isNew ? 0 : idx * 28}ms; --save-tint:${cat.soft}; --save-border:${cat.color};">
+              <div class="entry-layout">
+                <div class="entry-main">
+                  <div class="entry-meta">
+                    <span class="cat-badge" style="background:${cat.soft};color:${cat.color};">
+                      <span class="dot" style="background:${cat.color};width:6px;height:6px;"></span>
+                      ${cat.label}
+                    </span>
+                    ${(e.tags || []).slice(0, 3).map(t => `<span class="tag-inline">#${escapeHTML(t)}</span>`).join('')}
+                  </div>
+                  <p class="entry-name">${escapeHTML(e.name)}</p>
+                  ${e.memo ? `<p class="entry-memo">${escapeHTML(e.memo)}</p>` : ''}
+                </div>
+                <div class="entry-side">
+                  <span class="entry-amount tabular-nums">${Number(e.amount) > 0 ? formatYen(e.amount) : '—'}</span>
+                  <div class="entry-actions">
+                    <button type="button" data-edit="${e.id}" class="action-mini">編集</button>
+                    <button type="button" data-delete="${e.id}" class="action-mini del">削除</button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        state.lastAddedId = null;
+        root.querySelectorAll('[data-edit]').forEach(btn => btn.addEventListener('click', () => openModal(btn.dataset.edit)));
+        root.querySelectorAll('[data-delete]').forEach(btn => btn.addEventListener('click', () => deleteEntryWithUndo(btn.dataset.delete)));
+      }
+
+      function getFilteredEntriesForPeriod() {
+        if (state.period === 'all') return [...state.entries];
+        if (state.period === 'month') {
+          return state.entries.filter(e => {
+            const d = parseISODate(e.date);
+            return d.getFullYear() === state.year && d.getMonth() === state.month;
+          });
+        }
+        const cutoff = dateOffset(-29);
+        const end = toISODate(today);
+        return state.entries.filter(e => e.date >= cutoff && e.date <= end);
+      }
+
+      function renderAnalyticsView() {
+        document.querySelectorAll('.period-btn[data-period]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.period === state.period);
+        });
+        document.getElementById('metric-count').classList.toggle('active', state.metric === 'count');
+        document.getElementById('metric-amount').classList.toggle('active', state.metric === 'amount');
+
+        const list = getFilteredEntriesForPeriod();
+        const totalCount = list.length;
+        const totalAmount = list.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const dateSet = new Set(list.map(e => e.date));
+        const activeDays = dateSet.size;
+        const maxStreak = computeMaxStreak(dateSet);
+
+        const catStats = {};
+        Object.keys(CATEGORIES).forEach(k => { catStats[k] = { key: k, count: 0, amount: 0 }; });
+        list.forEach(e => {
+          const k = CATEGORIES[e.category] ? e.category : 'daily';
+          catStats[k].count += 1;
+          catStats[k].amount += Number(e.amount) || 0;
+        });
+        const rankedCats = Object.values(catStats).sort((a, b) => b.count - a.count || b.amount - a.amount);
+        const topCat = rankedCats[0];
+        const topMeta = CATEGORIES[topCat?.key || 'study'];
+
+        const tagMap = {};
+        list.forEach(e => {
+          (e.tags || []).forEach(t => {
+            if (!tagMap[t]) tagMap[t] = { tag: t, count: 0, amount: 0 };
+            tagMap[t].count += 1;
+            tagMap[t].amount += Number(e.amount) || 0;
+          });
+        });
+        const rankedTags = Object.values(tagMap).sort((a, b) => b.count - a.count || b.amount - a.amount);
+
+        animateNumber(document.getElementById('kpi-amount'), totalAmount, v => formatYen(v));
+        document.getElementById('kpi-amount-sub').textContent = `1件平均 ${totalCount ? formatYen(totalAmount / totalCount) : '¥0'}`;
+        animateNumber(document.getElementById('kpi-count'), totalCount, v => `${Math.round(v)}件`);
+        document.getElementById('kpi-count-sub').textContent = `勉強・趣味・興味 ${catStats.study.count + catStats.hobby.count + catStats.interest.count}件`;
+        animateNumber(document.getElementById('kpi-days'), activeDays, v => `${Math.round(v)}日`);
+        document.getElementById('kpi-days-sub').textContent = `最長連続 ${maxStreak}日`;
+        document.getElementById('kpi-top-cat').textContent = totalCount ? topMeta.label : '—';
+        document.getElementById('kpi-top-cat-sub').textContent = totalCount ? `${Math.round((topCat.count / totalCount) * 100)}%（${topCat.count}件）` : 'データなし';
+
+        const dot = document.getElementById('insight-dot');
+        const glow = document.getElementById('insight-glow');
+        const personaEl = document.getElementById('insight-persona');
+        const textEl = document.getElementById('insight-text');
+        const topTagEl = document.getElementById('insight-top-tag');
+
+        if (!totalCount) {
+          dot.style.background = 'var(--muted)';
+          glow.style.background = 'radial-gradient(circle, var(--primary), transparent 70%)';
+          personaEl.textContent = '記録待ち';
+          textEl.textContent = 'この期間の記録はまだありません。カレンダーから出来事や金額を追加すると、勉強・趣味・興味関心の傾向が表示されます。';
+          topTagEl.textContent = '—';
+        } else {
+          const share = Math.round((topCat.count / totalCount) * 100);
+          const second = rankedCats[1];
+          const balanced = second && (topCat.count - second.count) <= 1 && share < 45;
+          const accent = balanced ? 'var(--primary)' : topMeta.color;
+          dot.style.background = accent;
+          glow.style.background = `radial-gradient(circle, ${accent}, transparent 70%)`;
+          personaEl.textContent = balanced ? 'バランス型' : topMeta.persona;
+          topTagEl.textContent = rankedTags[0] ? `#${rankedTags[0].tag}` : topMeta.label;
+          const tagsText = rankedTags.slice(0, 2).map(x => `「${x.tag}」`).join('・');
+          const focusYen = catStats.study.amount + catStats.hobby.amount + catStats.interest.amount;
+          textEl.textContent = `この期間は ${topMeta.label} が中心（${share}%）です。` +
+            (tagsText ? `特に関心は ${tagsText} に集まっています。` : '') +
+            ` 勉強・趣味・興味への合計は ${formatYen(focusYen)} です。`;
+        }
+
+        renderDonut(catStats, totalCount, totalAmount);
+        renderActivityChart(list);
+
+        const bKeys = ['study', 'hobby', 'interest'];
+        const bTotal = bKeys.reduce((s, k) => s + catStats[k].count, 0);
+        document.getElementById('balance-meters').innerHTML = bKeys.map((k, idx) => {
+          const meta = CATEGORIES[k];
+          const st = catStats[k];
+          const pct = bTotal ? Math.round((st.count / bTotal) * 100) : 0;
+          return `
+            <div>
+              <div class="balance-meta">
+                <div class="balance-left">
+                  <span class="dot" style="background:${meta.color};width:8px;height:8px;"></span>
+                  <span style="font-weight:600;">${meta.label}</span>
+                  <span class="balance-hint">${meta.hint}</span>
+                </div>
+                <span class="tabular-nums" style="font-weight:600;">${pct}% <span style="color:var(--muted);font-weight:400;">(${st.count}件 / ${formatYen(st.amount)})</span></span>
+              </div>
+              <div class="track track-lg">
+                <div class="fill-x" style="width:${pct}%;background:${meta.color};animation-delay:${idx * 60}ms;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('btn-clear-tag-filter').classList.toggle('hidden', !state.tagFilter);
+        const cloud = document.getElementById('tag-cloud');
+        if (!rankedTags.length) {
+          cloud.innerHTML = `<p class="panel-sub">タグ付きの記録を追加すると、興味・関心キーワードが集計されます。</p>`;
+        } else {
+          const maxC = rankedTags[0].count;
+          cloud.innerHTML = rankedTags.map(t => {
+            const active = state.tagFilter === t.tag;
+            const alpha = (0.08 + 0.1 * (t.count / maxC)).toFixed(2);
+            return `
+              <button type="button" data-tag="${escapeHTML(t.tag)}" class="tag-pill"
+                style="${active
+                  ? 'background:var(--primary);color:var(--primary-fg);border-color:var(--primary);'
+                  : `background:rgba(58,118,87,${alpha});`}">
+                <span>#${escapeHTML(t.tag)}</span>
+                <span class="tabular-nums" style="opacity:0.75;">${t.count}</span>
+              </button>
+            `;
+          }).join('');
+          cloud.querySelectorAll('button[data-tag]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.tagFilter = state.tagFilter === btn.dataset.tag ? null : btn.dataset.tag;
+              renderAnalyticsView();
+            });
+          });
+        }
+
+        renderAnalyticsList(list);
+      }
+
+      function renderDonut(catStats, totalCount, totalAmount) {
+        const svg = document.getElementById('donut-svg');
+        const cLabel = document.getElementById('donut-center-label');
+        const cVal = document.getElementById('donut-center-val');
+        const isCount = state.metric === 'count';
+        const total = isCount ? totalCount : totalAmount;
+        const r = 68;
+        const circ = 2 * Math.PI * r;
+
+        const updateCenter = (activeCat) => {
+          if (activeCat && catStats[activeCat]) {
+            const s = catStats[activeCat];
+            cLabel.textContent = CATEGORIES[s.key].label;
+            cVal.textContent = isCount ? `${s.count}件` : formatYen(s.amount);
+          } else {
+            cLabel.textContent = '合計';
+            cVal.textContent = isCount ? `${total}件` : formatYen(total);
+          }
+          svg.querySelectorAll('.donut-segment').forEach(seg => {
+            const hov = seg.dataset.cat === activeCat;
+            seg.setAttribute('stroke-width', hov ? '24' : '20');
+            seg.setAttribute('opacity', activeCat && !hov ? '0.38' : '1');
+          });
+        };
+
+        if (!total) {
+          svg.innerHTML = `<circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--secondary)" stroke-width="20"></circle>`;
+          cLabel.textContent = '合計';
+          cVal.textContent = isCount ? '0件' : '¥0';
+        } else {
+          let offset = 0;
+          const ordered = Object.values(catStats).filter(s => (isCount ? s.count : s.amount) > 0);
+          svg.innerHTML = `
+            <circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--secondary)" stroke-width="20"></circle>
+            ${ordered.map(s => {
+              const val = isCount ? s.count : s.amount;
+              const segLen = (val / total) * circ;
+              const markup = `<circle class="donut-segment" data-cat="${s.key}"
+                cx="90" cy="90" r="${r}" fill="none"
+                stroke="${CATEGORIES[s.key].color}" stroke-width="20"
+                stroke-dasharray="${Math.max(0, segLen - 2)} ${circ}"
+                stroke-dashoffset="${-offset}" opacity="1"></circle>`;
+              offset += segLen;
+              return markup;
+            }).join('')}
+          `;
+          updateCenter(state.hoveredDonut);
+          svg.querySelectorAll('.donut-segment').forEach(seg => {
+            seg.addEventListener('mouseenter', () => { state.hoveredDonut = seg.dataset.cat; updateCenter(state.hoveredDonut); });
+            seg.addEventListener('mouseleave', () => { state.hoveredDonut = null; updateCenter(null); });
+            seg.addEventListener('click', () => {
+              state.hoveredDonut = state.hoveredDonut === seg.dataset.cat ? null : seg.dataset.cat;
+              updateCenter(state.hoveredDonut);
+            });
+          });
+        }
+
+        document.getElementById('category-bars').innerHTML = Object.values(CATEGORIES).map((meta, idx) => {
+          const st = catStats[meta.key];
+          const val = isCount ? st.count : st.amount;
+          const pct = total ? Math.round((val / total) * 100) : 0;
+          return `
+            <div class="cat-bar-row">
+              <span class="dot" style="background:${meta.color};width:8px;height:8px;"></span>
+              <span class="cat-bar-name">${meta.label}</span>
+              <div class="track">
+                <div class="fill-x" style="width:${pct}%;background:${meta.color};animation-delay:${idx * 45}ms;"></div>
+              </div>
+              <span class="cat-bar-val tabular-nums">${isCount ? `${val}件` : formatYen(val)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderActivityChart(list) {
+        const container = document.getElementById('activity-chart');
+        const tip = document.getElementById('timeline-tooltip');
+        const isCount = state.metric === 'count';
+        const byDate = {};
+
+        list.forEach(e => {
+          if (!byDate[e.date]) byDate[e.date] = { count: 0, amount: 0, cats: {} };
+          byDate[e.date].count += 1;
+          byDate[e.date].amount += Number(e.amount) || 0;
+          byDate[e.date].cats[e.category] = (byDate[e.date].cats[e.category] || 0) + 1;
+        });
+
+        let days = [];
+        if (state.period === 'month') {
+          const dim = new Date(state.year, state.month + 1, 0).getDate();
+          for (let i = 1; i <= dim; i++) days.push(toISODate(new Date(state.year, state.month, i)));
+        } else if (state.period === '30d') {
+          for (let i = 29; i >= 0; i--) days.push(dateOffset(-i));
+        } else {
+          const sorted = Object.keys(byDate).sort().slice(-30);
+          days = sorted.length ? sorted : [toISODate(today)];
+        }
+
+        const values = days.map(d => byDate[d] ? (isCount ? byDate[d].count : byDate[d].amount) : 0);
+        const maxVal = Math.max(1, ...values);
+
+        document.getElementById('timeline-start').textContent = formatDisplayDate(days[0]).replace(/（.）/, '');
+        document.getElementById('timeline-end').textContent = formatDisplayDate(days[days.length - 1]).replace(/（.）/, '');
+
+        container.innerHTML = days.map((iso, idx) => {
+          const info = byDate[iso];
+          const val = values[idx];
+          const pct = val > 0 ? Math.max(10, Math.round((val / maxVal) * 100)) : 3;
+          let color = 'var(--secondary-hover)';
+          if (info) {
+            const topCat = Object.entries(info.cats).sort((a, b) => b[1] - a[1])[0][0];
+            color = CATEGORIES[topCat]?.color || 'var(--primary)';
+          }
+          const hide = days.length > 18 && idx % 5 !== 0 && idx !== days.length - 1;
+          return `
+            <button type="button" data-bar-date="${iso}" class="bar-col">
+              <div class="bar-pill" style="height:${pct}%;background:${color};animation-delay:${Math.min(idx * 10, 220)}ms;"></div>
+              <span class="bar-day tabular-nums ${hide ? 'hide-label' : ''}">${parseISODate(iso).getDate()}</span>
+            </button>
+          `;
+        }).join('');
+
+        const setTip = iso => {
+          const info = byDate[iso];
+          tip.textContent = info
+            ? `${formatDisplayDate(iso)}：${info.count}件 / ${formatYen(info.amount)}`
+            : `${formatDisplayDate(iso)}：記録なし`;
+        };
+        const latest = [...days].reverse().find(d => byDate[d]);
+        if (latest) setTip(latest);
+        else tip.textContent = '記録なし';
+
+        container.querySelectorAll('button[data-bar-date]').forEach(btn => {
+          btn.addEventListener('mouseenter', () => setTip(btn.dataset.barDate));
+          btn.addEventListener('click', () => setTip(btn.dataset.barDate));
+        });
+      }
+
+      function renderAnalyticsList(periodList) {
+        const q = state.search.trim().toLowerCase();
+        const filtered = periodList.filter(e => {
+          if (state.filterCategory !== 'all' && e.category !== state.filterCategory) return false;
+          if (state.tagFilter && !(e.tags || []).includes(state.tagFilter)) return false;
+          if (q) {
+            const hay = `${e.name} ${e.memo || ''} ${(e.tags || []).join(' ')}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        }).sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
+
+        const root = document.getElementById('analytics-list');
+        if (!filtered.length) {
+          root.innerHTML = `<div class="empty-box"><p style="font-size:13px;">条件に一致する記録がありません</p></div>`;
+          return;
+        }
+
+        root.innerHTML = filtered.slice(0, 40).map(e => {
+          const cat = CATEGORIES[e.category] || CATEGORIES.daily;
+          return `
+            <div class="record-row">
+              <div style="min-width:0;flex:1;">
+                <div class="entry-meta" style="margin-bottom:3px;">
+                  <span class="tabular-nums" style="font-size:12px;color:var(--muted);">${escapeHTML(e.date.replace(/-/g, '/'))}</span>
+                  <span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:${cat.color};">
+                    <span class="dot" style="background:${cat.color};width:6px;height:6px;"></span>${cat.label}
+                  </span>
+                  ${(e.tags || []).slice(0, 3).map(t => `<span class="tag-inline">#${escapeHTML(t)}</span>`).join('')}
+                </div>
+                <p class="entry-name" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(e.name)}</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+                <span class="tabular-nums" style="font-size:14px;font-weight:600;">${Number(e.amount) > 0 ? formatYen(e.amount) : '—'}</span>
+                <button type="button" data-jump-date="${e.date}" class="btn btn-outline" style="padding:5px 11px;font-size:12px;">開く</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        root.querySelectorAll('[data-jump-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const iso = btn.dataset.jumpDate;
+            const d = parseISODate(iso);
+            state.selectedDate = iso;
+            state.year = d.getFullYear();
+            state.month = d.getMonth();
+            setView('calendar');
+          });
+        });
+      }
+
+      function renderModalCategories() {
+        const root = document.getElementById('modal-categories');
+        root.innerHTML = Object.values(CATEGORIES).map(cat => {
+          const active = state.modalCategory === cat.key;
+          return `
+            <button type="button" data-mcat="${cat.key}" class="modal-cat-btn"
+              style="${active ? `background:${cat.soft};border-color:${cat.color};color:var(--fg);` : ''}">
+              <span class="dot" style="background:${cat.color};width:8px;height:8px;"></span>
+              ${cat.label}
+            </button>
+          `;
+        }).join('');
+        root.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.modalCategory = btn.dataset.mcat;
+            renderModalCategories();
+          });
+        });
+      }
+
+      function parseTags(str) {
+        return [...new Set(String(str || '').split(/[\s,、，#＃]+/).map(s => s.trim()).filter(Boolean))].slice(0, 8);
+      }
+
+      function renderSuggestedTags() {
+        const root = document.getElementById('suggested-tags');
+        const input = document.getElementById('entry-tags');
+        root.innerHTML = SUGGESTED_TAGS.map(t => `<button type="button" data-stag="${t}" class="preset-chip">+ ${t}</button>`).join('');
+        root.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tags = parseTags(input.value);
+            if (!tags.includes(btn.dataset.stag)) {
+              tags.push(btn.dataset.stag);
+              input.value = tags.join(' ');
+            }
+          });
+        });
+      }
+
+      function openModal(editId = null) {
+        const modal = document.getElementById('entry-modal');
+        const idInput = document.getElementById('entry-id');
+        const titleEl = document.getElementById('modal-title');
+        const nameInput = document.getElementById('entry-name');
+        const dateInput = document.getElementById('entry-date');
+        const amountInput = document.getElementById('entry-amount');
+        const tagsInput = document.getElementById('entry-tags');
+        const memoInput = document.getElementById('entry-memo');
+        const delBtn = document.getElementById('btn-modal-delete');
+
+        if (editId) {
+          const e = state.entries.find(x => x.id === editId);
+          if (!e) return;
+          titleEl.textContent = '記録を編集';
+          idInput.value = e.id;
+          nameInput.value = e.name;
+          dateInput.value = e.date;
+          amountInput.value = e.amount || '';
+          tagsInput.value = (e.tags || []).join(' ');
+          memoInput.value = e.memo || '';
+          state.modalCategory = e.category;
+          delBtn.classList.remove('hidden');
+        } else {
+          titleEl.textContent = '新しい記録';
+          idInput.value = '';
+          nameInput.value = '';
+          dateInput.value = state.selectedDate;
+          amountInput.value = '';
+          tagsInput.value = '';
+          memoInput.value = '';
+          state.modalCategory = state.quickCategory || 'study';
+          delBtn.classList.add('hidden');
+        }
+
+        renderModalCategories();
+        renderSuggestedTags();
+        modal.classList.remove('hidden');
+        setTimeout(() => nameInput.focus(), 60);
+      }
+
+      function closeModal() {
+        document.getElementById('entry-modal').classList.add('hidden');
+      }
+
+      function deleteEntryWithUndo(id) {
+        const idx = state.entries.findIndex(e => e.id === id);
+        if (idx === -1) return;
+        const removed = state.entries[idx];
+        lastDeleted = { entry: removed, index: idx };
+
+        const row = document.querySelector(`[data-entry-id="${id}"]`);
+        const run = () => {
+          state.entries = state.entries.filter(e => e.id !== id);
+          saveEntries();
+          if (state.view === 'calendar') renderCalendarView();
+          else renderAnalyticsView();
+          showToast(`「${removed.name.slice(0, 14)}${removed.name.length > 14 ? '…' : ''}」を削除しました`, {
+            color: 'var(--danger)',
+            onUndo: () => {
+              if (!lastDeleted) return;
+              state.entries.splice(lastDeleted.index, 0, lastDeleted.entry);
+              state.lastAddedId = lastDeleted.entry.id;
+              saveEntries();
+              if (state.view === 'calendar') renderCalendarView();
+              else renderAnalyticsView();
+              showToast('記録を元に戻しました', { color: 'var(--primary)' });
+              lastDeleted = null;
+            }
+          });
+        };
+
+        if (row && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          row.classList.add('removing');
+          setTimeout(run, 180);
+        } else {
+          run();
+        }
+      }
+
+      // Wire events
+      document.getElementById('tab-calendar').addEventListener('click', () => setView('calendar'));
+      document.getElementById('tab-analytics').addEventListener('click', () => setView('analytics'));
+      document.getElementById('btn-jump-analytics').addEventListener('click', () => setView('analytics'));
+
+      document.getElementById('btn-prev-month').addEventListener('click', () => {
+        state.monthDir = 'prev';
+        state.month -= 1;
+        if (state.month < 0) { state.month = 11; state.year -= 1; }
+        renderCalendarView();
+      });
+      document.getElementById('btn-next-month').addEventListener('click', () => {
+        state.monthDir = 'next';
+        state.month += 1;
+        if (state.month > 11) { state.month = 0; state.year += 1; }
+        renderCalendarView();
+      });
+      document.getElementById('btn-today').addEventListener('click', () => {
+        const cur = new Date(state.year, state.month, 1);
+        const tgt = new Date(today.getFullYear(), today.getMonth(), 1);
+        if (tgt > cur) state.monthDir = 'next';
+        else if (tgt < cur) state.monthDir = 'prev';
+        state.year = today.getFullYear();
+        state.month = today.getMonth();
+        state.selectedDate = toISODate(today);
+        renderCalendarView();
+      });
+
+      document.getElementById('btn-open-add').addEventListener('click', () => openModal());
+      document.getElementById('btn-add-for-day').addEventListener('click', () => openModal());
+      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+      document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
+      document.getElementById('modal-backdrop').addEventListener('click', closeModal);
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeModal();
+          document.getElementById('more-menu').classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.preset-yen').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('entry-amount');
+          inp.value = (Number(inp.value) || 0) + Number(btn.dataset.addYen);
+        });
+      });
+      document.getElementById('preset-clear-yen').addEventListener('click', () => {
+        document.getElementById('entry-amount').value = '';
+      });
+
+      document.getElementById('quick-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const nameEl = document.getElementById('quick-name');
+        const amtEl = document.getElementById('quick-amount');
+        const name = nameEl.value.trim();
+        if (!name) { nameEl.focus(); return; }
+        const entry = {
+          id: uid(),
+          date: state.selectedDate,
+          name,
+          amount: Math.max(0, Math.round(Number(amtEl.value) || 0)),
+          category: state.quickCategory,
+          tags: [],
+          memo: '',
+          createdAt: Date.now()
+        };
+        state.entries.push(entry);
+        state.lastAddedId = entry.id;
+        saveEntries();
+        nameEl.value = '';
+        amtEl.value = '';
+        const meta = CATEGORIES[entry.category];
+        renderCalendarView();
+        triggerQuietRipple(entry.category, document.getElementById('quick-submit-btn'));
+        showToast(`${meta.label}の記録を保存しました`, { color: meta.color });
+      });
+
+      document.getElementById('entry-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('entry-id').value;
+        const name = document.getElementById('entry-name').value.trim();
+        const date = document.getElementById('entry-date').value;
+        const amount = Math.max(0, Math.round(Number(document.getElementById('entry-amount').value) || 0));
+        const tags = parseTags(document.getElementById('entry-tags').value);
+        const memo = document.getElementById('entry-memo').value.trim();
+        const category = state.modalCategory;
+        if (!name || !date) return;
+
+        if (id) {
+          const target = state.entries.find(x => x.id === id);
+          if (target) {
+            Object.assign(target, { name, date, amount, tags, memo, category });
+            state.lastAddedId = target.id;
+          }
+        } else {
+          const created = { id: uid(), name, date, amount, tags, memo, category, createdAt: Date.now() };
+          state.entries.push(created);
+          state.lastAddedId = created.id;
+        }
+
+        const d = parseISODate(date);
+        state.selectedDate = date;
+        state.year = d.getFullYear();
+        state.month = d.getMonth();
+        saveEntries();
+        closeModal();
+
+        const meta = CATEGORIES[category];
+        if (state.view === 'calendar') renderCalendarView();
+        else renderAnalyticsView();
+        triggerQuietRipple(category, document.getElementById('btn-open-add'));
+        showToast(id ? '記録を更新しました' : `${meta.label}の記録を保存しました`, { color: meta.color });
+      });
+
+      document.getElementById('btn-modal-delete').addEventListener('click', () => {
+        const id = document.getElementById('entry-id').value;
+        if (!id) return;
+        closeModal();
+        deleteEntryWithUndo(id);
+      });
+
+      document.querySelectorAll('.period-btn[data-period]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.period = btn.dataset.period;
+          renderAnalyticsView();
+        });
+      });
+      document.getElementById('metric-count').addEventListener('click', () => { state.metric = 'count'; renderAnalyticsView(); });
+      document.getElementById('metric-amount').addEventListener('click', () => { state.metric = 'amount'; renderAnalyticsView(); });
+      document.getElementById('btn-clear-tag-filter').addEventListener('click', () => { state.tagFilter = null; renderAnalyticsView(); });
+      document.getElementById('search-input').addEventListener('input', e => {
+        state.search = e.target.value;
+        renderAnalyticsList(getFilteredEntriesForPeriod());
+      });
+      document.getElementById('filter-category').addEventListener('change', e => {
+        state.filterCategory = e.target.value;
+        renderAnalyticsList(getFilteredEntriesForPeriod());
+      });
+
+      const menuBtn = document.getElementById('btn-menu');
+      const moreMenu = document.getElementById('more-menu');
+      menuBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        const hidden = moreMenu.classList.toggle('hidden');
+        menuBtn.setAttribute('aria-expanded', String(!hidden));
+      });
+      document.addEventListener('click', () => {
+        moreMenu.classList.add('hidden');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      });
+
+      document.getElementById('menu-export').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.entries, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hibi-log-${toISODate(today)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSONファイルを書き出しました', { color: 'var(--primary)' });
+      });
+
+      document.getElementById('menu-sample').addEventListener('click', () => {
+        state.entries = buildSampleEntries();
+        saveEntries();
+        if (state.view === 'calendar') renderCalendarView();
+        else renderAnalyticsView();
+        showToast('サンプルデータを復元しました', { color: 'var(--primary)' });
+      });
+
+      document.getElementById('menu-clear').addEventListener('click', () => {
+        if (!state.entries.length) return;
+        const backup = [...state.entries];
+        state.entries = [];
+        saveEntries();
+        if (state.view === 'calendar') renderCalendarView();
+        else renderAnalyticsView();
+        showToast('すべての記録を削除しました', {
+          color: 'var(--danger)',
+          onUndo: () => {
+            state.entries = backup;
+            saveEntries();
+            if (state.view === 'calendar') renderCalendarView();
+            else renderAnalyticsView();
+            showToast('記録を元に戻しました', { color: 'var(--primary)' });
+          }
+        });
+      });
+
+      state.entries = loadEntries();
+      renderCalendarView();
+    })();
+  </script>
+</body>
+</html>
